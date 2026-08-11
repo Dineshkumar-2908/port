@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M. Dinesh Kumar — AI Engineer</title>
+<meta name="description" content="Portfolio of M. Dinesh Kumar — Aspiring AI Engineer specializing in RAG, LLMs and semantic search.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root{
+    --void:#090d12;
+    --panel:#10161d;
+    --panel-edge:#1c242d;
+    --ink:#e7edf3;
+    --mist:#8996a3;
+    --teal:#5eead4;
+    --teal-dim:#2f6e64;
+    --amber:#f2a65a;
+    --amber-dim:#8a6238;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--void);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--teal);color:var(--void);}
+  a{color:inherit;text-decoration:none;}
+
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.72rem;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--teal);
+    display:flex;align-items:center;gap:0.6rem;
+  }
+  .eyebrow::before{content:'';width:18px;height:1px;background:var(--teal);display:inline-block;}
+
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;font-weight:600;letter-spacing:-0.01em;}
+
+  /* NAV */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:1.4rem clamp(1.5rem,5vw,4rem);
+    backdrop-filter:blur(10px);
+    background:linear-gradient(to bottom, rgba(9,13,18,0.85), transparent);
+  }
+  .logo{font-family:'JetBrains Mono',monospace;font-size:0.85rem;letter-spacing:0.05em;color:var(--ink);}
+  .logo span{color:var(--teal);}
+  .navlinks{display:flex;gap:2rem;font-family:'JetBrains Mono',monospace;font-size:0.78rem;letter-spacing:0.04em;}
+  .navlinks a{color:var(--mist);transition:color .2s;position:relative;}
+  .navlinks a:hover{color:var(--ink);}
+  .navlinks a:focus-visible, a:focus-visible, button:focus-visible{outline:1px solid var(--teal);outline-offset:3px;}
+  @media (max-width:640px){.navlinks{display:none;}}
+
+  /* HERO */
+  .hero{
+    position:relative;
+    height:100vh;
+    min-height:640px;
+    width:100%;
+    overflow:hidden;
+    display:flex;
+    align-items:flex-end;
+  }
+  #hero-canvas{
+    position:absolute;inset:0;
+    width:100%;height:100%;
+    display:block;
+    cursor:grab;
+  }
+  #hero-canvas:active{cursor:grabbing;}
+  .hero-fade{
+    position:absolute;inset:0;
+    background:radial-gradient(ellipse at 50% 100%, rgba(9,13,18,0.2) 0%, rgba(9,13,18,0.95) 78%),
+               linear-gradient(to top, var(--void) 0%, transparent 22%);
+    pointer-events:none;
+  }
+  .hero-content{
+    position:relative;z-index:5;
+    padding:0 clamp(1.5rem,5vw,4rem) clamp(3rem,7vw,5.5rem);
+    max-width:900px;
+  }
+  .hero-content h1{
+    font-size:clamp(2.4rem,6.5vw,4.6rem);
+    line-height:1.02;
+    margin:1rem 0 0.9rem;
+  }
+  .hero-content .role{
+    font-size:clamp(1.05rem,2.2vw,1.35rem);
+    color:var(--teal);
+    font-weight:500;
+    margin-bottom:1.1rem;
+  }
+  .hero-content p.lede{
+    color:var(--mist);
+    font-size:1rem;
+    max-width:560px;
+    line-height:1.6;
+  }
+  .hero-cta{
+    display:flex;gap:1rem;margin-top:2rem;flex-wrap:wrap;
+  }
+  .btn{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.8rem;
+    letter-spacing:0.03em;
+    padding:0.85rem 1.4rem;
+    border-radius:3px;
+    border:1px solid var(--panel-edge);
+    transition:border-color .2s, background .2s, transform .2s;
+    display:inline-flex;align-items:center;gap:0.5rem;
+  }
+  .btn.primary{background:var(--teal);color:var(--void);border-color:var(--teal);font-weight:500;}
+  .btn.primary:hover{transform:translateY(-2px);}
+  .btn.ghost{color:var(--ink);}
+  .btn.ghost:hover{border-color:var(--teal);color:var(--teal);}
+
+  .hero-hint{
+    position:absolute;bottom:1.6rem;right:clamp(1.5rem,5vw,4rem);
+    font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--mist);
+    z-index:5;text-align:right;line-height:1.5;
+    display:flex;align-items:center;gap:0.5rem;
+  }
+  @media (max-width:640px){.hero-hint{display:none;}}
+
+  #tooltip{
+    position:fixed;z-index:60;pointer-events:none;
+    background:var(--panel);border:1px solid var(--teal);
+    padding:0.55rem 0.8rem;border-radius:4px;
+    font-family:'JetBrains Mono',monospace;font-size:0.75rem;
+    opacity:0;transition:opacity .15s;
+    box-shadow:0 8px 24px rgba(0,0,0,0.4);
+  }
+  #tooltip .cat{color:var(--mist);font-size:0.65rem;letter-spacing:0.06em;text-transform:uppercase;}
+  #tooltip .name{color:var(--teal);font-weight:500;margin-top:0.15rem;}
+
+  /* SECTIONS */
+  section{
+    padding:clamp(4rem,9vw,7rem) clamp(1.5rem,5vw,4rem);
+    max-width:1180px;margin:0 auto;
+    position:relative;
+  }
+  .section-head{margin-bottom:2.6rem;max-width:640px;}
+  .section-head h2{font-size:clamp(1.7rem,3.2vw,2.4rem);margin-top:0.8rem;}
+
+  /* ABOUT */
+  .about-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:3rem;align-items:start;}
+  .about-grid p{color:var(--mist);line-height:1.75;font-size:1.02rem;}
+  .about-grid p + p{margin-top:1.1rem;}
+  .stat-card{
+    background:var(--panel);border:1px solid var(--panel-edge);
+    border-radius:6px;padding:1.4rem 1.5rem;
+  }
+  .stat-card + .stat-card{margin-top:0.9rem;}
+  .stat-card .num{font-family:'Space Grotesk',sans-serif;font-size:1.6rem;color:var(--teal);}
+  .stat-card .label{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--mist);letter-spacing:0.04em;margin-top:0.3rem;text-transform:uppercase;}
+  @media (max-width:800px){.about-grid{grid-template-columns:1fr;}}
+
+  /* SKILLS */
+  .skill-clusters{display:grid;grid-template-columns:repeat(2,1fr);gap:1.4rem;}
+  @media (max-width:700px){.skill-clusters{grid-template-columns:1fr;}}
+  .cluster{
+    background:var(--panel);border:1px solid var(--panel-edge);border-radius:6px;
+    padding:1.6rem 1.7rem;
+  }
+  .cluster-head{display:flex;align-items:center;gap:0.6rem;margin-bottom:1.1rem;}
+  .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+  .dot.teal{background:var(--teal);box-shadow:0 0 10px var(--teal);}
+  .dot.amber{background:var(--amber);box-shadow:0 0 10px var(--amber);}
+  .cluster-head h3{font-size:1rem;font-weight:600;}
+  .chips{display:flex;flex-wrap:wrap;gap:0.5rem;}
+  .chip{
+    font-family:'JetBrains Mono',monospace;font-size:0.76rem;
+    padding:0.4rem 0.7rem;border-radius:3px;
+    border:1px solid var(--panel-edge);color:var(--ink);
+    transition:border-color .2s;
+  }
+  .cluster.tealset .chip:hover{border-color:var(--teal);}
+  .cluster.amberset .chip:hover{border-color:var(--amber);}
+
+  /* PROJECTS */
+  .project{
+    border-top:1px solid var(--panel-edge);
+    padding:2.6rem 0;
+    display:grid;grid-template-columns:0.9fr 1.6fr;gap:2.5rem;
+  }
+  .project:last-child{border-bottom:1px solid var(--panel-edge);}
+  @media (max-width:800px){.project{grid-template-columns:1fr;gap:1.2rem;}}
+  .project-title{font-size:1.35rem;margin-bottom:0.6rem;}
+  .project-title a{border-bottom:1px solid transparent;transition:border-color .2s;}
+  .project-title a:hover{border-bottom-color:var(--teal);color:var(--teal);}
+  .project-tags{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.9rem;}
+  .project-tags span{
+    font-family:'JetBrains Mono',monospace;font-size:0.68rem;
+    color:var(--mist);border:1px solid var(--panel-edge);
+    padding:0.25rem 0.55rem;border-radius:3px;
+  }
+  .project-body ul{list-style:none;color:var(--mist);line-height:1.7;font-size:0.96rem;}
+  .project-body li{position:relative;padding-left:1.1rem;margin-bottom:0.5rem;}
+  .project-body li::before{content:'—';position:absolute;left:0;color:var(--teal-dim);}
+
+  .pipeline{
+    display:flex;align-items:center;gap:0;margin-top:1.5rem;flex-wrap:wrap;
+  }
+  .pipeline .stage{
+    font-family:'JetBrains Mono',monospace;font-size:0.72rem;
+    background:var(--void);border:1px solid var(--teal-dim);color:var(--teal);
+    padding:0.5rem 0.85rem;border-radius:3px;letter-spacing:0.03em;text-transform:uppercase;
+  }
+  .pipeline .arrow{color:var(--mist);padding:0 0.6rem;font-size:0.85rem;}
+
+  /* EDUCATION */
+  .edu-card{
+    background:var(--panel);border:1px solid var(--panel-edge);border-radius:6px;
+    padding:2rem clamp(1.4rem,3vw,2.4rem);
+    display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap;
+  }
+  .edu-card h3{font-size:1.25rem;margin-bottom:0.3rem;}
+  .edu-card .school{color:var(--teal);font-family:'JetBrains Mono',monospace;font-size:0.85rem;}
+  .edu-card .coursework{color:var(--mist);font-size:0.9rem;margin-top:0.9rem;line-height:1.6;max-width:520px;}
+  .edu-meta{text-align:right;font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--mist);}
+  @media (max-width:640px){.edu-card{flex-direction:column;}.edu-meta{text-align:left;}}
+
+  /* CONTACT */
+  .contact-wrap{
+    text-align:center;padding-top:2rem;
+  }
+  .contact-wrap h2{font-size:clamp(2rem,5vw,3.2rem);max-width:720px;margin:1rem auto 1.4rem;line-height:1.15;}
+  .contact-wrap p{color:var(--mist);max-width:480px;margin:0 auto 2.2rem;}
+  .contact-links{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;margin-bottom:2.6rem;}
+  .contact-grid{
+    display:flex;justify-content:center;gap:2.4rem;flex-wrap:wrap;
+    font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--mist);
+  }
+  .contact-grid a:hover{color:var(--teal);}
+
+  footer{
+    text-align:center;padding:2.4rem 1.5rem 3rem;
+    font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--mist);
+    border-top:1px solid var(--panel-edge);margin-top:2rem;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">M.DK <span>// vector-index</span></div>
+  <div class="navlinks">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#projects">Projects</a>
+    <a href="#education">Education</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <div class="hero-fade"></div>
+  <div id="tooltip"><div class="cat"></div><div class="name"></div></div>
+  <div class="hero-content">
+    <div class="eyebrow">Chittoor, Andhra Pradesh</div>
+    <h1>M. Dinesh Kumar</h1>
+    <div class="role">Aspiring AI Engineer — RAG · LLMs · Semantic Search</div>
+    <p class="lede">Computer Science student specializing in Artificial Intelligence. I build retrieval-grounded systems that turn unstructured documents into precise, low-hallucination answers — the same idea behind the space you're looking at: every point here is a skill, positioned by what it's actually related to.</p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn primary">View projects</a>
+      <a href="mailto:msdineshkumar29@gmail.com" class="btn ghost">Get in touch</a>
+    </div>
+  </div>
+  <div class="hero-hint mono">drag to explore · click a node</div>
+</section>
+
+<section id="about">
+  <div class="section-head">
+    <div class="eyebrow">01 — About</div>
+    <h2>Grounding answers in evidence, not guesses</h2>
+  </div>
+  <div class="about-grid">
+    <div>
+      <p>I'm a B.Tech Computer Science &amp; Engineering student at The Apollo University, Chittoor, specializing in Artificial Intelligence. My focus is on retrieval-augmented generation and large language model applications — systems that don't just generate plausible text, but generate text that's actually grounded in real source material.</p>
+      <p>That means spending as much time on the unglamorous parts — document chunking, embedding quality, retrieval precision — as on the model-facing prompt design. A RAG pipeline is only as trustworthy as its weakest retrieval step, and I care about closing that gap.</p>
+      <p>Outside of AI-specific work, I keep a strong base in core computer science: data structures, algorithms, object-oriented design, and database systems, plus hands-on experience shipping web interfaces and REST-integrated applications end to end.</p>
+    </div>
+    <div>
+      <div class="stat-card">
+        <div class="num">3</div>
+        <div class="label">AI-focused projects shipped</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">RAG</div>
+        <div class="label">Primary specialization area</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">B.Tech</div>
+        <div class="label">CSE (Artificial Intelligence)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="section-head">
+    <div class="eyebrow">02 — Skills</div>
+    <h2>The same graph, laid flat</h2>
+  </div>
+  <div class="skill-clusters">
+    <div class="cluster tealset">
+      <div class="cluster-head"><span class="dot teal"></span><h3>AI &amp; Machine Learning</h3></div>
+      <div class="chips">
+        <span class="chip">Retrieval-Augmented Generation</span>
+        <span class="chip">Large Language Models</span>
+        <span class="chip">Prompt Engineering</span>
+        <span class="chip">Semantic Search</span>
+        <span class="chip">Vector Search Concepts</span>
+      </div>
+    </div>
+    <div class="cluster tealset">
+      <div class="cluster-head"><span class="dot teal"></span><h3>Core CS Fundamentals</h3></div>
+      <div class="chips">
+        <span class="chip">Data Structures &amp; Algorithms</span>
+        <span class="chip">Object-Oriented Programming</span>
+        <span class="chip">Database Management Systems</span>
+      </div>
+    </div>
+    <div class="cluster amberset">
+      <div class="cluster-head"><span class="dot amber"></span><h3>Programming Languages</h3></div>
+      <div class="chips">
+        <span class="chip">Python</span>
+        <span class="chip">C++</span>
+        <span class="chip">C</span>
+      </div>
+    </div>
+    <div class="cluster amberset">
+      <div class="cluster-head"><span class="dot amber"></span><h3>Web &amp; Engineering Tools</h3></div>
+      <div class="chips">
+        <span class="chip">Git</span>
+        <span class="chip">GitHub</span>
+        <span class="chip">REST API Integration</span>
+        <span class="chip">HTML5 / CSS3</span>
+        <span class="chip">JavaScript</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="section-head">
+    <div class="eyebrow">03 — Projects</div>
+    <h2>Systems built to retrieve, then reason</h2>
+  </div>
+
+  <div class="project">
+    <div>
+      <div class="project-title"><a href="#" target="_blank" rel="noopener">RAG Document Query Pipeline ↗</a></div>
+      <div class="project-tags"><span>Python</span><span>Embeddings</span><span>Vector Search</span><span>LLMs</span></div>
+    </div>
+    <div class="project-body">
+      <p style="color:var(--mist);margin-bottom:0.4rem;">An end-to-end retrieval-augmented generation architecture that lets an LLM answer questions about custom, private documents instead of relying on parametric memory alone.</p>
+      <ul>
+        <li>Engineered dense retrieval combined with LLM generation to query custom document context</li>
+        <li>Structured document chunking and embedding retrieval workflows to reduce hallucinations and improve precision in context matching</li>
+        <li>Integrated vector lookup logic with prompt templates to deliver grounded, accurate responses</li>
+      </ul>
+      <div class="pipeline">
+        <div class="stage">Query</div><div class="arrow">→</div>
+        <div class="stage">Retrieve</div><div class="arrow">→</div>
+        <div class="stage">Augment</div><div class="arrow">→</div>
+        <div class="stage">Generate</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="project">
+    <div>
+      <div class="project-title"><a href="#" target="_blank" rel="noopener">Nyay Mitra — AI Legal Assistant ↗</a></div>
+      <div class="project-tags"><span>NLP</span><span>Domain AI</span><span>Web UI</span></div>
+    </div>
+    <div class="project-body">
+      <p style="color:var(--mist);margin-bottom:0.4rem;">A domain-specific legal assistance system built to make complex legal procedures understandable for people without a legal background.</p>
+      <ul>
+        <li>Built an intelligent, domain-specific assistant to simplify complex legal procedures for non-technical users</li>
+        <li>Implemented NLP-driven workflows to parse user queries and retrieve structured, relevant legal guidance</li>
+        <li>Designed a clean, intuitive interface to streamline interaction with the underlying AI components</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="project">
+    <div>
+      <div class="project-title"><a href="#" target="_blank" rel="noopener">Interactive AI &amp; Web Applications ↗</a></div>
+      <div class="project-tags"><span>REST APIs</span><span>JavaScript</span><span>Git</span></div>
+    </div>
+    <div class="project-body">
+      <p style="color:var(--mist);margin-bottom:0.4rem;">A set of responsive web modules wired to backend AI services, focused on clean integration between frontend and API layers.</p>
+      <ul>
+        <li>Developed and deployed responsive web modules integrated with backend API services</li>
+        <li>Managed source code versioning via Git and hosted open-source repositories on GitHub</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="education">
+  <div class="section-head">
+    <div class="eyebrow">04 — Education</div>
+    <h2>Foundation</h2>
+  </div>
+  <div class="edu-card">
+    <div>
+      <h3>B.Tech, Computer Science &amp; Engineering (Artificial Intelligence)</h3>
+      <div class="school">The Apollo University — Chittoor, AP</div>
+      <div class="coursework">Core coursework: Artificial Intelligence, Machine Learning Foundations, Data Structures &amp; Algorithms, Object-Oriented Programming, Database Management Systems.</div>
+    </div>
+    <div class="edu-meta">In progress</div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="contact-wrap">
+    <div class="eyebrow" style="justify-content:center;">05 — Contact</div>
+    <h2>Building a system that retrieves the right answer, every time — let's talk.</h2>
+    <p>Open to AI engineering roles, internships, and collaboration on RAG or LLM-driven products.</p>
+    <div class="contact-links">
+      <a href="mailto:msdineshkumar29@gmail.com" class="btn primary">Email me</a>
+      <a href="#" target="_blank" rel="noopener" class="btn ghost">LinkedIn ↗</a>
+      <a href="#" target="_blank" rel="noopener" class="btn ghost">GitHub ↗</a>
+    </div>
+    <div class="contact-grid">
+      <a href="mailto:msdineshkumar29@gmail.com">msdineshkumar29@gmail.com</a>
+      <a href="tel:+919121542908">+91 91215 42908</a>
+      <span>Chittoor, Andhra Pradesh</span>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 M. Dinesh Kumar — built with Three.js, deployed on Render.</footer>
+
+<script>
+(function(){
+  const canvas = document.getElementById('hero-canvas');
+  const heroSection = document.querySelector('.hero');
+  const tooltip = document.getElementById('tooltip');
+  const tooltipCat = tooltip.querySelector('.cat');
+  const tooltipName = tooltip.querySelector('.name');
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x090d12, 0.045);
+
+  const camera = new THREE.PerspectiveCamera(50, heroSection.clientWidth / heroSection.clientHeight, 0.1, 100);
+  camera.position.set(0, 0, 9);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(heroSection.clientWidth, heroSection.clientHeight);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  // ---- data: skills as nodes ----
+  const TEAL = 0x5eead4;
+  const AMBER = 0xf2a65a;
+
+  const nodes = [
+    { id:'rag', name:'RAG', cat:'AI & Machine Learning', color:TEAL, pos:[-2.2,1.0,0.5], big:true },
+    { id:'llm', name:'Large Language Models', cat:'AI & Machine Learning', color:TEAL, pos:[-1.0,1.4,-0.3] },
+    { id:'prompt', name:'Prompt Engineering', cat:'AI & Machine Learning', color:TEAL, pos:[-2.6,-0.2,-0.8] },
+    { id:'sem', name:'Semantic Search', cat:'AI & Machine Learning', color:TEAL, pos:[-0.8,0.2,0.9] },
+    { id:'vec', name:'Vector Search', cat:'AI & Machine Learning', color:TEAL, pos:[-1.8,-1.1,0.2] },
+    { id:'dsa', name:'Data Structures & Algorithms', cat:'CS Fundamentals', color:TEAL, pos:[-3.1,0.6,1.3] },
+    { id:'oop', name:'Object-Oriented Programming', cat:'CS Fundamentals', color:TEAL, pos:[-2.9,-1.3,1.1] },
+    { id:'py', name:'Python', cat:'Programming Language', color:AMBER, pos:[0.5,0.0,0.4], big:true },
+    { id:'cpp', name:'C++', cat:'Programming Language', color:AMBER, pos:[2.2,0.9,-0.5] },
+    { id:'c', name:'C', cat:'Programming Language', color:AMBER, pos:[2.6,-0.6,0.5] },
+    { id:'git', name:'Git', cat:'Engineering Tool', color:AMBER, pos:[1.8,1.7,-1.0] },
+    { id:'gh', name:'GitHub', cat:'Engineering Tool', color:AMBER, pos:[2.7,2.0,-1.6] },
+    { id:'api', name:'REST API Integration', cat:'Engineering Tool', color:AMBER, pos:[1.2,-1.7,-1.2] },
+    { id:'html', name:'HTML5 / CSS3', cat:'Engineering Tool', color:AMBER, pos:[3.1,-1.5,-0.8] },
+    { id:'js', name:'JavaScript', cat:'Engineering Tool', color:AMBER, pos:[2.0,-2.3,0.3] },
+  ];
+
+  const edges = [
+    ['rag','llm'],['rag','sem'],['rag','vec'],['llm','prompt'],['sem','vec'],
+    ['dsa','vec'],['oop','rag'],
+    ['py','rag'],['py','dsa'],['py','sem'],['py','cpp'],['py','c'],
+    ['git','gh'],['gh','api'],['api','js'],['html','js'],['js','py'],['api','py'],
+  ];
+
+  const nodeMap = {};
+  const nodeMeshes = [];
+
+  nodes.forEach(n => {
+    const radius = n.big ? 0.11 : 0.075;
+    const geo = new THREE.SphereGeometry(radius, 16, 16);
+    const mat = new THREE.MeshBasicMaterial({ color: n.color });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(...n.pos);
+    mesh.userData = n;
+    group.add(mesh);
+    nodeMap[n.id] = mesh;
+    nodeMeshes.push(mesh);
+
+    // glow halo
+    const haloGeo = new THREE.SphereGeometry(radius * 2.6, 12, 12);
+    const haloMat = new THREE.MeshBasicMaterial({ color: n.color, transparent:true, opacity:0.08 });
+    const halo = new THREE.Mesh(haloGeo, haloMat);
+    mesh.add(halo);
+  });
+
+  edges.forEach(([a,b]) => {
+    const pa = nodeMap[a].position, pb = nodeMap[b].position;
+    const geo = new THREE.BufferGeometry().setFromPoints([pa, pb]);
+    const mat = new THREE.LineBasicMaterial({ color: 0x3a4652, transparent:true, opacity:0.55 });
+    const line = new THREE.Line(geo, mat);
+    group.add(line);
+  });
+
+  // ambient particle field for depth
+  const particleCount = 220;
+  const particlePos = new Float32Array(particleCount * 3);
+  for (let i=0;i<particleCount;i++){
+    particlePos[i*3] = (Math.random()-0.5) * 16;
+    particlePos[i*3+1] = (Math.random()-0.5) * 10;
+    particlePos[i*3+2] = (Math.random()-0.5) * 12 - 3;
+  }
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(particlePos, 3));
+  const pMat = new THREE.PointsMaterial({ color:0x2a3540, size:0.02, transparent:true, opacity:0.6 });
+  scene.add(new THREE.Points(pGeo, pMat));
+
+  // ---- interaction: drag to rotate, mouse parallax, click to inspect ----
+  let targetRotX = 0, targetRotY = 0;
+  let currentRotX = 0, currentRotY = 0;
+  let isDragging = false;
+  let lastX = 0, lastY = 0;
+  let autoRotate = true;
+
+  function pointerToNDC(clientX, clientY){
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) / rect.width) * 2 - 1,
+      y: -((clientY - rect.top) / rect.height) * 2 + 1
+    };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    isDragging = true; autoRotate = false;
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  window.addEventListener('pointerup', () => { isDragging = false; });
+  window.addEventListener('pointermove', (e) => {
+    if (isDragging){
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      targetRotY += dx * 0.005;
+      targetRotX += dy * 0.005;
+      lastX = e.clientX; lastY = e.clientY;
+    }
+  });
+
+  const raycaster = new THREE.Raycaster();
+  raycaster.params.Points.threshold = 0.1;
+  const mouseNDC = new THREE.Vector2();
+
+  canvas.addEventListener('pointermove', (e) => {
+    const ndc = pointerToNDC(e.clientX, e.clientY);
+    mouseNDC.set(ndc.x, ndc.y);
+    raycaster.setFromCamera(mouseNDC, camera);
+    const hits = raycaster.intersectObjects(nodeMeshes);
+    if (hits.length){
+      const n = hits[0].object.userData;
+      tooltipCat.textContent = n.cat;
+      tooltipName.textContent = n.name;
+      tooltip.style.left = (e.clientX + 16) + 'px';
+      tooltip.style.top = (e.clientY + 16) + 'px';
+      tooltip.style.opacity = '1';
+      canvas.style.cursor = 'pointer';
+    } else {
+      tooltip.style.opacity = '0';
+      canvas.style.cursor = isDragging ? 'grabbing' : 'grab';
+    }
+  });
+  canvas.addEventListener('pointerleave', () => { tooltip.style.opacity = '0'; });
+
+  canvas.addEventListener('click', (e) => {
+    raycaster.setFromCamera(mouseNDC, camera);
+    const hits = raycaster.intersectObjects(nodeMeshes);
+    if (hits.length){
+      const mesh = hits[0].object;
+      const startScale = mesh.scale.x;
+      let t = 0;
+      const pulse = () => {
+        t += 0.06;
+        const s = startScale + Math.sin(t*4) * 0.4 * Math.max(0, 1-t);
+        mesh.scale.setScalar(Math.max(0.9,s));
+        if (t < 1) requestAnimationFrame(pulse); else mesh.scale.setScalar(1);
+      };
+      pulse();
+    }
+  });
+
+  // subtle parallax from raw mouse position (non-drag)
+  let mouseParallaxX = 0, mouseParallaxY = 0;
+  window.addEventListener('pointermove', (e) => {
+    const ndc = pointerToNDC(e.clientX, e.clientY);
+    mouseParallaxX = ndc.x;
+    mouseParallaxY = ndc.y;
+  });
+
+  function resize(){
+    const w = heroSection.clientWidth, h = heroSection.clientHeight;
+    camera.aspect = w/h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w,h);
+  }
+  window.addEventListener('resize', resize);
+
+  function animate(){
+    requestAnimationFrame(animate);
+
+    if (autoRotate && !reduceMotion){
+      targetRotY += 0.0009;
+    }
+    currentRotX += (targetRotX - currentRotX) * 0.06;
+    currentRotY += (targetRotY - currentRotY) * 0.06;
+    group.rotation.x = currentRotX * 0.6;
+    group.rotation.y = currentRotY;
+
+    if (!reduceMotion){
+      camera.position.x += (mouseParallaxX * 0.6 - camera.position.x) * 0.02;
+      camera.position.y += (mouseParallaxY * 0.35 - camera.position.y) * 0.02;
+      camera.lookAt(0,0,0);
+    }
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+
+</body>
+</html>
